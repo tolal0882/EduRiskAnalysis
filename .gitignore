@@ -1,0 +1,20 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment & credentials
+.env
+.env.*
+*.pem
+*.key
+
+# macOS & editor/tool folders
+.DS_Store
+.agents/
+.claude/
+.streamliy/
