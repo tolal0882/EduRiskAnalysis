@@ -386,4 +386,3 @@ else:
         "Ethics Reminder: Student performance visualizations should be used "
         "responsibly to support learning and student success."
     )
-
