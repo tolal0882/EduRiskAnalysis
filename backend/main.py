@@ -1,11 +1,43 @@
-# Step 7: Create Your First FastAPI App
+# Step 7: Update Imports in `main.py`
 from fastapi import FastAPI
+from pydantic import BaseModel, Field
 
 app = FastAPI(
     title="EduRisk Analytics API",
     description=" A beginner FastAPI backend for EduRisk Analytics.",
     version="1.0.0"
 )
+
+# Step 16: Add Field Constraints
+class RiskCheckRequest(BaseModel):
+    student_name: str = Field(
+        min_length=1,
+        description="Student full name"
+    )
+    course: str = Field(
+        min_length=1,
+        description="Course name"
+    )
+    score: int = Field(
+        ge=0,
+        le=100,
+        description="Student score from 0 to 100"
+    )
+    attendance: int = Field(
+        ge=0,
+        le=100,
+        description="Attendance percentage from 0 to 100"
+    )
+    study_hours: int = Field(
+        ge=0,
+        description="Weekly study hours"
+    )
+
+    # Step 20: Add Optional Field
+    notes: str | None = Field(
+        default=None,
+        description="Optional note about the student"
+    )
 
 # Step 11: Add Sample Student Data
 students = [
@@ -56,12 +88,12 @@ students = [
     }
 ]
 
-# Step 28: Add a Root API Info Endpoint Improvement
+# Step 29: Update Home Endpoint
 @app.get("/")
 def home():
     return {
         "message": "EduRisk Analytics API is running",
-        "version": "Lab 08",
+        "version": "Lab 09",
         "status": "success",
         "available_endpoints": [
             "/students",
@@ -69,6 +101,7 @@ def home():
             "/students/{student_id}",
             "/courses/{course_name}",
             "/filter-students",
+            "/risk-check",
             "/docs"
         ]
     }
@@ -149,7 +182,7 @@ def filter_students(
             student for student in results
             if student["risk_level"].lower() == risk_level.lower()
         ]
-
+        
     return {
         "status": "success",
         "filters": {
@@ -160,3 +193,31 @@ def filter_students(
         "students": results
     }
 
+# Step 23: Add Simple Risk Logic
+@app.post("/risk-check")
+def risk_check(data: RiskCheckRequest):
+    if data.score < 60 or data.attendance < 70:
+        risk_level = "High Risk"
+        message = "Student needs urgent academic support."
+        recommendation = "Schedule advising and review attendance."
+    elif data.score < 75 or data.attendance < 80:
+        risk_level = "Medium Risk"
+        message = "Student may need additional monitoring."
+        recommendation = "Encourage study planning and follow-up."
+    else:
+        risk_level = "Low Risk"
+        message = "Student appears on track."
+        recommendation = "Continue regular monitoring."
+
+    return {
+        "status": "success",
+        "student_name": data.student_name,
+        "course": data.course,
+        "score": data.score,
+        "attendance": data.attendance,
+        "study_hours": data.study_hours,
+        "risk_level": risk_level,
+        "message": message,
+        "recommendation": recommendation,
+        "notes": data.notes
+    }
